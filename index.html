@@ -5,85 +5,173 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GharKhata — Household Manager</title>
     <link rel="stylesheet" href="style.css" />
-    <!-- Chart.js for visualizations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <!-- Google Fonts -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <!-- ===================== SIDEBAR ===================== -->
+    <!-- ═══════ LOGIN SCREEN ═══════ -->
+    <div class="login-screen" id="loginScreen">
+      <div class="login-bg">
+        <div class="login-blob b1"></div>
+        <div class="login-blob b2"></div>
+        <div class="login-blob b3"></div>
+      </div>
+      <div class="login-card">
+        <div class="login-logo">
+          <div class="login-logo-icon">🏡</div>
+          <div class="login-logo-text">GharKhata</div>
+          <div class="login-logo-np">घरखाता</div>
+          <p class="login-tagline">Your complete household manager</p>
+        </div>
+        <div id="loginError" class="login-error" style="display: none"></div>
+        <div class="form-group">
+          <label>Username</label>
+          <input
+            type="text"
+            id="loginUser"
+            placeholder="Enter username"
+            autocomplete="username"
+          />
+        </div>
+        <div class="form-group" style="margin-top: 12px">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input
+              type="password"
+              id="loginPass"
+              placeholder="Enter password"
+              onkeydown="if (event.key === 'Enter') doLogin();"
+            />
+            <button
+              class="pw-eye"
+              onclick="togglePw('loginPass', this)"
+              type="button"
+            >
+              👁
+            </button>
+          </div>
+        </div>
+        <button class="btn-login" onclick="doLogin()">Login →</button>
+        <div class="login-hint">
+          Default: <strong>admin</strong> / <strong>admin123</strong
+          ><br /><small>Change in Settings after login</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ SIDEBAR ═══════ -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <div class="logo">
           <span class="logo-icon">🏡</span>
           <div>
-            <div class="logo-title">GharKhata</div>
-            <div class="logo-sub">Household Manager</div>
+            <div class="logo-title">
+              GharKhata <span class="logo-np">घरखाता</span>
+            </div>
+            <div class="logo-sub" id="loggedUserLabel">Guest</div>
           </div>
         </div>
         <button class="sidebar-close" id="sidebarClose">✕</button>
       </div>
-
       <nav class="sidebar-nav">
-        <a class="nav-item active" data-page="dashboard">
-          <span class="nav-icon">📊</span
-          ><span class="nav-label">Dashboard</span>
-        </a>
-        <a class="nav-item" data-page="household">
-          <span class="nav-icon">🏠</span
-          ><span class="nav-label">Household</span>
-        </a>
-        <a class="nav-item" data-page="agriculture">
-          <span class="nav-icon">🌾</span
-          ><span class="nav-label">Agriculture</span>
-        </a>
-        <a class="nav-item" data-page="livestock">
-          <span class="nav-icon">🐄</span
-          ><span class="nav-label">Livestock</span>
-        </a>
-        <a class="nav-item" data-page="labour">
-          <span class="nav-icon">👷</span><span class="nav-label">Labour</span>
-        </a>
-        <a class="nav-item" data-page="vehicle">
-          <span class="nav-icon">🚜</span
-          ><span class="nav-label">Vehicles</span>
-        </a>
-        <a class="nav-item" data-page="medical">
-          <span class="nav-icon">🏥</span><span class="nav-label">Medical</span>
-        </a>
+        <div class="nav-section-label">Main</div>
+        <a class="nav-item active" data-page="dashboard"
+          ><span class="nav-icon">📊</span><span>Dashboard</span></a
+        >
+        <a class="nav-item" data-page="income"
+          ><span class="nav-icon">💰</span><span>Income</span></a
+        >
+        <a class="nav-item" data-page="household"
+          ><span class="nav-icon">🏠</span><span>Household</span></a
+        >
+        <div class="nav-section-label">Farm</div>
+        <a class="nav-item" data-page="agriculture"
+          ><span class="nav-icon">🌾</span><span>Agriculture</span></a
+        >
+        <a class="nav-item" data-page="livestock"
+          ><span class="nav-icon">🐄</span><span>Livestock</span></a
+        >
+        <a class="nav-item" data-page="labour"
+          ><span class="nav-icon">👷</span><span>Labour</span></a
+        >
+        <div class="nav-section-label">Other</div>
+        <a class="nav-item" data-page="vehicle"
+          ><span class="nav-icon">🚜</span><span>Vehicles</span></a
+        >
+        <a class="nav-item" data-page="medical"
+          ><span class="nav-icon">🏥</span><span>Medical</span></a
+        >
+        <div class="nav-section-label">Manage</div>
+        <a class="nav-item" data-page="family"
+          ><span class="nav-icon">👨‍👩‍👧</span><span>Family Members</span></a
+        >
+        <a class="nav-item" data-page="settings"
+          ><span class="nav-icon">⚙️</span><span>Settings</span></a
+        >
       </nav>
-
       <div class="sidebar-footer">
-        <button class="btn-export" id="exportAllBtn">⬇ Export All CSV</button>
+        <button class="btn-export" onclick="exportAll()">
+          ⬇ Export All CSV
+        </button>
+        <button class="btn-logout" onclick="doLogout()">⏏ Logout</button>
       </div>
     </aside>
+    <div
+      class="sidebar-backdrop"
+      id="sidebarBackdrop"
+      onclick="closeSidebarMobile()"
+    ></div>
 
-    <!-- ===================== MAIN CONTENT ===================== -->
-    <div class="main-wrapper">
-      <!-- Top Bar -->
+    <!-- ═══════ MAIN WRAPPER ═══════ -->
+    <div class="main-wrapper" id="mainWrapper" style="display: none">
       <header class="topbar">
         <button class="hamburger" id="hamburgerBtn">☰</button>
         <div class="topbar-title" id="topbarTitle">Dashboard</div>
-        <div class="topbar-date" id="topbarDate"></div>
+        <div class="topbar-right">
+          <div class="topbar-date" id="topbarDate"></div>
+          <div class="topbar-user" id="topbarUser"></div>
+        </div>
       </header>
 
-      <!-- Page Content -->
-      <main class="content" id="mainContent">
-        <!-- ========== DASHBOARD PAGE ========== -->
+      <main class="content">
+        <!-- ── DASHBOARD ── -->
         <section class="page active" id="page-dashboard">
           <div class="page-header">
             <h1>Dashboard Overview</h1>
             <div class="month-filter-wrap">
-              <label>Filter Month:</label>
-              <input type="month" id="dashMonth" />
+              <label>BS Year:</label>
+              <input
+                type="number"
+                id="dashYear"
+                placeholder="e.g. 2081"
+                min="2070"
+                max="2090"
+                style="width: 100px"
+              />
+              <select id="dashMonthSel">
+                <option value="">All Months</option>
+                <option value="1">बैशाख</option>
+                <option value="2">जेठ</option>
+                <option value="3">असार</option>
+                <option value="4">साउन</option>
+                <option value="5">भदौ</option>
+                <option value="6">असोज</option>
+                <option value="7">कार्तिक</option>
+                <option value="8">मंसिर</option>
+                <option value="9">पुष</option>
+                <option value="10">माघ</option>
+                <option value="11">फागुन</option>
+                <option value="12">चैत</option>
+              </select>
               <button class="btn-sm" onclick="renderDashboard()">Apply</button>
               <button
                 class="btn-sm btn-outline"
                 onclick="
-                  document.getElementById('dashMonth').value = '';
+                  document.getElementById('dashYear').value = '';
+                  document.getElementById('dashMonthSel').value = '';
                   renderDashboard();
                 "
               >
@@ -91,9 +179,7 @@
               </button>
             </div>
           </div>
-
-          <!-- Summary Cards -->
-          <div class="cards-grid" id="summaryCards">
+          <div class="cards-grid">
             <div class="card card-green">
               <div class="card-icon">💰</div>
               <div class="card-body">
@@ -137,35 +223,99 @@
               </div>
             </div>
           </div>
-
-          <!-- Charts -->
           <div class="charts-grid">
             <div class="chart-card">
               <h3>Expense Distribution</h3>
               <canvas id="expensePieChart"></canvas>
             </div>
             <div class="chart-card">
-              <h3>Income vs Expense (Monthly)</h3>
+              <h3>Income vs Expense</h3>
               <canvas id="incomeExpenseBar"></canvas>
             </div>
             <div class="chart-card">
-              <h3>Milk Production (Last 30 Days)</h3>
+              <h3>Milk Production — 30 Days</h3>
               <canvas id="milkLineChart"></canvas>
             </div>
             <div class="chart-card">
-              <h3>Labour — Male vs Female Workers</h3>
+              <h3>Labour — Male vs Female</h3>
               <canvas id="labourDoughnut"></canvas>
             </div>
           </div>
-
-          <!-- Recent Activity -->
           <div class="recent-section">
             <h3>Recent Transactions</h3>
             <div id="recentActivity" class="recent-list"></div>
           </div>
         </section>
 
-        <!-- ========== HOUSEHOLD PAGE ========== -->
+        <!-- ── INCOME ── -->
+        <section class="page" id="page-income">
+          <div class="page-header">
+            <h1>💰 Income Records</h1>
+            <button class="btn-primary" onclick="openModal('income')">
+              + Add Income
+            </button>
+          </div>
+          <div class="filter-bar">
+            <input
+              type="number"
+              id="incYear"
+              placeholder="BS Year"
+              style="width: 92px"
+            />
+            <select id="incMonthSel">
+              <option value="">All Months</option>
+              <option value="1">बैशाख</option>
+              <option value="2">जेठ</option>
+              <option value="3">असार</option>
+              <option value="4">साउन</option>
+              <option value="5">भदौ</option>
+              <option value="6">असोज</option>
+              <option value="7">कार्तिक</option>
+              <option value="8">मंसिर</option>
+              <option value="9">पुष</option>
+              <option value="10">माघ</option>
+              <option value="11">फागुन</option>
+              <option value="12">चैत</option>
+            </select>
+            <select id="incCatFilter" onchange="renderTable('income')">
+              <option value="">All Categories</option>
+              <option>Agriculture Sale</option>
+              <option>Milk Sale</option>
+              <option>Salary/Wage</option>
+              <option>Remittance</option>
+              <option>Livestock Sale</option>
+              <option>Business</option>
+              <option>Other</option>
+            </select>
+            <select id="incMemberFilter" onchange="renderTable('income')">
+              <option value="">All Members</option>
+            </select>
+            <button class="btn-sm" onclick="renderTable('income')">
+              Filter
+            </button>
+            <button class="btn-sm btn-outline" onclick="exportCSV('income')">
+              ⬇ CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>मिति (BS)</th>
+                  <th>Category</th>
+                  <th>Member</th>
+                  <th>Amount (₹)</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="incomeBody"></tbody>
+            </table>
+          </div>
+          <div class="module-summary" id="incomeSummary"></div>
+        </section>
+
+        <!-- ── HOUSEHOLD ── -->
         <section class="page" id="page-household">
           <div class="page-header">
             <h1>🏠 Household Expenses</h1>
@@ -175,10 +325,26 @@
           </div>
           <div class="filter-bar">
             <input
-              type="month"
-              id="hhMonth"
-              onchange="renderTable('household')"
+              type="number"
+              id="hhYear"
+              placeholder="BS Year"
+              style="width: 92px"
             />
+            <select id="hhMonthSel">
+              <option value="">All Months</option>
+              <option value="1">बैशाख</option>
+              <option value="2">जेठ</option>
+              <option value="3">असार</option>
+              <option value="4">साउन</option>
+              <option value="5">भदौ</option>
+              <option value="6">असोज</option>
+              <option value="7">कार्तिक</option>
+              <option value="8">मंसिर</option>
+              <option value="9">पुष</option>
+              <option value="10">माघ</option>
+              <option value="11">फागुन</option>
+              <option value="12">चैत</option>
+            </select>
             <select id="hhCatFilter" onchange="renderTable('household')">
               <option value="">All Categories</option>
               <option>Groceries</option>
@@ -195,18 +361,20 @@
               placeholder="Search notes…"
               oninput="renderTable('household')"
             />
+            <button class="btn-sm" onclick="renderTable('household')">
+              Filter
+            </button>
             <button class="btn-sm btn-outline" onclick="exportCSV('household')">
               ⬇ CSV
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="householdTable">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th>मिति (BS)</th>
                   <th>Category</th>
                   <th>Amount (₹)</th>
-                  <th>Type</th>
                   <th>Notes</th>
                   <th>Actions</th>
                 </tr>
@@ -217,7 +385,7 @@
           <div class="module-summary" id="householdSummary"></div>
         </section>
 
-        <!-- ========== AGRICULTURE PAGE ========== -->
+        <!-- ── AGRICULTURE ── -->
         <section class="page" id="page-agriculture">
           <div class="page-header">
             <h1>🌾 Agriculture Records</h1>
@@ -227,10 +395,26 @@
           </div>
           <div class="filter-bar">
             <input
-              type="month"
-              id="agriMonth"
-              onchange="renderTable('agriculture')"
+              type="number"
+              id="agriYear"
+              placeholder="BS Year"
+              style="width: 92px"
             />
+            <select id="agriMonthSel">
+              <option value="">All Months</option>
+              <option value="1">बैशाख</option>
+              <option value="2">जेठ</option>
+              <option value="3">असार</option>
+              <option value="4">साउन</option>
+              <option value="5">भदौ</option>
+              <option value="6">असोज</option>
+              <option value="7">कार्तिक</option>
+              <option value="8">मंसिर</option>
+              <option value="9">पुष</option>
+              <option value="10">माघ</option>
+              <option value="11">फागुन</option>
+              <option value="12">चैत</option>
+            </select>
             <select id="agriTypeFilter" onchange="renderTable('agriculture')">
               <option value="">All Types</option>
               <option>Income</option>
@@ -245,6 +429,9 @@
               <option>Vegetables</option>
               <option>Other</option>
             </select>
+            <button class="btn-sm" onclick="renderTable('agriculture')">
+              Filter
+            </button>
             <button
               class="btn-sm btn-outline"
               onclick="exportCSV('agriculture')"
@@ -253,10 +440,10 @@
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="agricultureTable">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th>मिति (BS)</th>
                   <th>Crop</th>
                   <th>Season</th>
                   <th>Qty (kg)</th>
@@ -272,7 +459,7 @@
           <div class="module-summary" id="agricultureSummary"></div>
         </section>
 
-        <!-- ========== LIVESTOCK PAGE ========== -->
+        <!-- ── LIVESTOCK ── -->
         <section class="page" id="page-livestock">
           <div class="page-header">
             <h1>🐄 Livestock Records</h1>
@@ -282,10 +469,26 @@
           </div>
           <div class="filter-bar">
             <input
-              type="month"
-              id="lsMonth"
-              onchange="renderTable('livestock')"
+              type="number"
+              id="lsYear"
+              placeholder="BS Year"
+              style="width: 92px"
             />
+            <select id="lsMonthSel">
+              <option value="">All Months</option>
+              <option value="1">बैशाख</option>
+              <option value="2">जेठ</option>
+              <option value="3">असार</option>
+              <option value="4">साउन</option>
+              <option value="5">भदौ</option>
+              <option value="6">असोज</option>
+              <option value="7">कार्तिक</option>
+              <option value="8">मंसिर</option>
+              <option value="9">पुष</option>
+              <option value="10">माघ</option>
+              <option value="11">फागुन</option>
+              <option value="12">चैत</option>
+            </select>
             <select id="lsTypeFilter" onchange="renderTable('livestock')">
               <option value="">All Types</option>
               <option>Milk Production</option>
@@ -295,18 +498,21 @@
               <option>Medicine</option>
               <option>Other</option>
             </select>
+            <button class="btn-sm" onclick="renderTable('livestock')">
+              Filter
+            </button>
             <button class="btn-sm btn-outline" onclick="exportCSV('livestock')">
               ⬇ CSV
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="livestockTable">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th>मिति (BS)</th>
                   <th>Animal</th>
                   <th>Type</th>
-                  <th>Qty/Liters</th>
+                  <th>Qty/L</th>
                   <th>Amount (₹)</th>
                   <th>Notes</th>
                   <th>Actions</th>
@@ -318,7 +524,7 @@
           <div class="module-summary" id="livestockSummary"></div>
         </section>
 
-        <!-- ========== LABOUR PAGE ========== -->
+        <!-- ── LABOUR ── -->
         <section class="page" id="page-labour">
           <div class="page-header">
             <h1>👷 Labour Records</h1>
@@ -326,14 +532,64 @@
               + Add Record
             </button>
           </div>
-          <div class="filter-bar">
+
+          <!-- Labour chart section -->
+          <div class="labour-analytics">
+            <div class="chart-card labour-chart-card">
+              <div class="labour-chart-header">
+                <h3>Labour Cost Analysis</h3>
+                <div class="chart-toggle-btns">
+                  <button
+                    class="ctoggle active"
+                    id="ltog-bar"
+                    onclick="switchLabourChart('bar', this)"
+                  >
+                    By Task
+                  </button>
+                  <button
+                    class="ctoggle"
+                    id="ltog-weekly"
+                    onclick="switchLabourChart('weekly', this)"
+                  >
+                    Weekly
+                  </button>
+                  <button
+                    class="ctoggle"
+                    id="ltog-gender"
+                    onclick="switchLabourChart('gender', this)"
+                  >
+                    Gender
+                  </button>
+                </div>
+              </div>
+              <canvas id="labourMainChart"></canvas>
+            </div>
+          </div>
+
+          <div class="filter-bar" style="margin-top: 16px">
             <input
-              type="month"
-              id="labMonth"
-              onchange="renderTable('labour')"
+              type="number"
+              id="labYear"
+              placeholder="BS Year"
+              style="width: 92px"
             />
+            <select id="labMonthSel">
+              <option value="">All Months</option>
+              <option value="1">बैशाख</option>
+              <option value="2">जेठ</option>
+              <option value="3">असार</option>
+              <option value="4">साउन</option>
+              <option value="5">भदौ</option>
+              <option value="6">असोज</option>
+              <option value="7">कार्तिक</option>
+              <option value="8">मंसिर</option>
+              <option value="9">पुष</option>
+              <option value="10">माघ</option>
+              <option value="11">फागुन</option>
+              <option value="12">चैत</option>
+            </select>
             <select id="labGenderFilter" onchange="renderTable('labour')">
-              <option value="">All Workers</option>
+              <option value="">All Gender</option>
               <option>Male</option>
               <option>Female</option>
             </select>
@@ -346,20 +602,24 @@
               <option>Weeding</option>
               <option>Other</option>
             </select>
+            <button class="btn-sm" onclick="renderTable('labour')">
+              Filter
+            </button>
             <button class="btn-sm btn-outline" onclick="exportCSV('labour')">
               ⬇ CSV
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="labourTable">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Worker Name</th>
+                  <th>मिति (BS)</th>
+                  <th>Worker</th>
                   <th>Gender</th>
                   <th>Task</th>
+                  <th>Hours</th>
                   <th>Days</th>
-                  <th>Wage/Day (₹)</th>
+                  <th>Wage/Day</th>
                   <th>Total (₹)</th>
                   <th>Notes</th>
                   <th>Actions</th>
@@ -371,7 +631,7 @@
           <div class="module-summary" id="labourSummary"></div>
         </section>
 
-        <!-- ========== VEHICLE PAGE ========== -->
+        <!-- ── VEHICLE ── -->
         <section class="page" id="page-vehicle">
           <div class="page-header">
             <h1>🚜 Vehicle Expenses</h1>
@@ -381,34 +641,53 @@
           </div>
           <div class="filter-bar">
             <input
-              type="month"
-              id="vehMonth"
-              onchange="renderTable('vehicle')"
+              type="number"
+              id="vehYear"
+              placeholder="BS Year"
+              style="width: 92px"
             />
+            <select id="vehMonthSel">
+              <option value="">All Months</option>
+              <option value="1">बैशाख</option>
+              <option value="2">जेठ</option>
+              <option value="3">असार</option>
+              <option value="4">साउन</option>
+              <option value="5">भदौ</option>
+              <option value="6">असोज</option>
+              <option value="7">कार्तिक</option>
+              <option value="8">मंसिर</option>
+              <option value="9">पुष</option>
+              <option value="10">माघ</option>
+              <option value="11">फागुन</option>
+              <option value="12">चैत</option>
+            </select>
             <select id="vehTypeFilter" onchange="renderTable('vehicle')">
-              <option value="">All Vehicles</option>
+              <option value="">All</option>
               <option>Tractor</option>
               <option>Bike</option>
               <option>Scooter</option>
               <option>Other</option>
             </select>
             <select id="vehCatFilter" onchange="renderTable('vehicle')">
-              <option value="">All Categories</option>
+              <option value="">All</option>
               <option>Fuel</option>
               <option>Maintenance</option>
               <option>Repair</option>
               <option>Insurance</option>
               <option>Other</option>
             </select>
+            <button class="btn-sm" onclick="renderTable('vehicle')">
+              Filter
+            </button>
             <button class="btn-sm btn-outline" onclick="exportCSV('vehicle')">
               ⬇ CSV
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="vehicleTable">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th>मिति (BS)</th>
                   <th>Vehicle</th>
                   <th>Category</th>
                   <th>Amount (₹)</th>
@@ -422,7 +701,7 @@
           <div class="module-summary" id="vehicleSummary"></div>
         </section>
 
-        <!-- ========== MEDICAL PAGE ========== -->
+        <!-- ── MEDICAL ── -->
         <section class="page" id="page-medical">
           <div class="page-header">
             <h1>🏥 Medical Records</h1>
@@ -432,16 +711,29 @@
           </div>
           <div class="filter-bar">
             <input
-              type="month"
-              id="medMonth"
-              onchange="renderTable('medical')"
+              type="number"
+              id="medYear"
+              placeholder="BS Year"
+              style="width: 92px"
             />
-            <input
-              type="text"
-              id="medMemberFilter"
-              placeholder="Filter by member…"
-              oninput="renderTable('medical')"
-            />
+            <select id="medMonthSel">
+              <option value="">All Months</option>
+              <option value="1">बैशाख</option>
+              <option value="2">जेठ</option>
+              <option value="3">असार</option>
+              <option value="4">साउन</option>
+              <option value="5">भदौ</option>
+              <option value="6">असोज</option>
+              <option value="7">कार्तिक</option>
+              <option value="8">मंसिर</option>
+              <option value="9">पुष</option>
+              <option value="10">माघ</option>
+              <option value="11">फागुन</option>
+              <option value="12">चैत</option>
+            </select>
+            <select id="medMemberFilter" onchange="renderTable('medical')">
+              <option value="">All Members</option>
+            </select>
             <select id="medTypeFilter" onchange="renderTable('medical')">
               <option value="">All Types</option>
               <option>Doctor Visit</option>
@@ -451,15 +743,18 @@
               <option>Surgery</option>
               <option>Other</option>
             </select>
+            <button class="btn-sm" onclick="renderTable('medical')">
+              Filter
+            </button>
             <button class="btn-sm btn-outline" onclick="exportCSV('medical')">
               ⬇ CSV
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="medicalTable">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th>मिति (BS)</th>
                   <th>Member</th>
                   <th>Type</th>
                   <th>Amount (₹)</th>
@@ -473,30 +768,127 @@
           </div>
           <div class="module-summary" id="medicalSummary"></div>
         </section>
+
+        <!-- ── FAMILY MEMBERS ── -->
+        <section class="page" id="page-family">
+          <div class="page-header">
+            <h1>👨‍👩‍👧 Family Members</h1>
+            <button class="btn-primary" onclick="openModal('family')">
+              + Add Member
+            </button>
+          </div>
+          <div class="family-grid" id="familyGrid"></div>
+        </section>
+
+        <!-- ── SETTINGS ── -->
+        <section class="page" id="page-settings">
+          <div class="page-header"><h1>⚙️ Settings</h1></div>
+          <div class="settings-card">
+            <h3>Change Password</h3>
+            <div class="form-group">
+              <label>Current Password</label>
+              <div class="pw-wrap">
+                <input
+                  type="password"
+                  id="oldPass"
+                  placeholder="Current password"
+                /><button
+                  class="pw-eye"
+                  onclick="togglePw('oldPass', this)"
+                  type="button"
+                >
+                  👁
+                </button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 12px">
+              <label>New Password</label>
+              <div class="pw-wrap">
+                <input
+                  type="password"
+                  id="newPass"
+                  placeholder="New password"
+                /><button
+                  class="pw-eye"
+                  onclick="togglePw('newPass', this)"
+                  type="button"
+                >
+                  👁
+                </button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 12px">
+              <label>Confirm Password</label>
+              <div class="pw-wrap">
+                <input
+                  type="password"
+                  id="confPass"
+                  placeholder="Confirm new password"
+                /><button
+                  class="pw-eye"
+                  onclick="togglePw('confPass', this)"
+                  type="button"
+                >
+                  👁
+                </button>
+              </div>
+            </div>
+            <button
+              class="btn-primary"
+              style="margin-top: 16px"
+              onclick="changePassword()"
+            >
+              Update Password
+            </button>
+          </div>
+          <div class="settings-card" style="margin-top: 20px">
+            <h3>Change Username</h3>
+            <div class="form-group">
+              <label>New Username</label
+              ><input type="text" id="newUsername" placeholder="New username" />
+            </div>
+            <button
+              class="btn-primary"
+              style="margin-top: 12px"
+              onclick="changeUsername()"
+            >
+              Update Username
+            </button>
+          </div>
+          <div class="settings-card danger-zone" style="margin-top: 20px">
+            <h3>⚠️ Danger Zone</h3>
+            <p
+              style="
+                color: var(--text-3);
+                font-size: 0.85rem;
+                margin-bottom: 12px;
+              "
+            >
+              Permanently delete ALL records. Cannot be undone.
+            </p>
+            <button class="btn-danger" onclick="clearAllData()">
+              🗑 Clear All Data
+            </button>
+          </div>
+        </section>
       </main>
     </div>
 
-    <!-- ===================== MODAL ===================== -->
+    <!-- ═══════ MODAL ═══════ -->
     <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
     <div class="modal" id="modal">
       <div class="modal-header">
         <h2 id="modalTitle">Add Record</h2>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
-      <div class="modal-body" id="modalBody">
-        <!-- Dynamically filled -->
-      </div>
-      <div class="modal-footer">
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter">
         <button class="btn-outline" onclick="closeModal()">Cancel</button>
-        <button class="btn-primary" id="modalSaveBtn" onclick="saveRecord()">
-          Save Record
-        </button>
+        <button class="btn-primary" onclick="saveRecord()">Save Record</button>
       </div>
     </div>
 
-    <!-- ===================== TOAST ===================== -->
     <div class="toast" id="toast"></div>
-
     <script src="script.js"></script>
   </body>
 </html>

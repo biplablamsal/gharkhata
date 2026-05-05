@@ -1,347 +1,502 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GharKhata — Household Manager</title>
-  <link rel="stylesheet" href="style.css" />
-  <!-- Chart.js for visualizations -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GharKhata — Household Manager</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">🏡</span>
+          <div>
+            <div class="logo-title">GharKhata</div>
+            <div class="logo-sub">Household Manager</div>
+          </div>
+        </div>
+        <button class="sidebar-close" id="sidebarClose">✕</button>
+      </div>
 
-<!-- ===================== SIDEBAR ===================== -->
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-header">
-    <div class="logo">
-      <span class="logo-icon">🏡</span>
-      <div>
-        <div class="logo-title">GharKhata</div>
-        <div class="logo-sub">Household Manager</div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span
+          ><span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" data-page="household">
+          <span class="nav-icon">🏠</span
+          ><span class="nav-label">Household</span>
+        </a>
+        <a class="nav-item" data-page="agriculture">
+          <span class="nav-icon">🌾</span
+          ><span class="nav-label">Agriculture</span>
+        </a>
+        <a class="nav-item" data-page="livestock">
+          <span class="nav-icon">🐄</span
+          ><span class="nav-label">Livestock</span>
+        </a>
+        <a class="nav-item" data-page="labour">
+          <span class="nav-icon">👷</span><span class="nav-label">Labour</span>
+        </a>
+        <a class="nav-item" data-page="vehicle">
+          <span class="nav-icon">🚜</span
+          ><span class="nav-label">Vehicles</span>
+        </a>
+        <a class="nav-item" data-page="medical">
+          <span class="nav-icon">🏥</span><span class="nav-label">Medical</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-export" id="exportAllBtn">⬇ Export All CSV</button>
+      </div>
+    </aside>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <button class="hamburger" id="hamburgerBtn">☰</button>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-date" id="topbarDate"></div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="content" id="mainContent">
+        <!-- ========== DASHBOARD PAGE ========== -->
+        <section class="page active" id="page-dashboard">
+          <div class="page-header">
+            <h1>Dashboard Overview</h1>
+            <div class="month-filter-wrap">
+              <label>Filter Month:</label>
+              <input type="month" id="dashMonth" />
+              <button class="btn-sm" onclick="renderDashboard()">Apply</button>
+              <button
+                class="btn-sm btn-outline"
+                onclick="
+                  document.getElementById('dashMonth').value = '';
+                  renderDashboard();
+                "
+              >
+                All
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="cards-grid" id="summaryCards">
+            <div class="card card-green">
+              <div class="card-icon">💰</div>
+              <div class="card-body">
+                <div class="card-value" id="totalIncome">₹0</div>
+                <div class="card-label">Total Income</div>
+              </div>
+            </div>
+            <div class="card card-red">
+              <div class="card-icon">📉</div>
+              <div class="card-body">
+                <div class="card-value" id="totalExpense">₹0</div>
+                <div class="card-label">Total Expenses</div>
+              </div>
+            </div>
+            <div class="card card-blue">
+              <div class="card-icon">⚖️</div>
+              <div class="card-body">
+                <div class="card-value" id="netBalance">₹0</div>
+                <div class="card-label">Net Balance</div>
+              </div>
+            </div>
+            <div class="card card-amber">
+              <div class="card-icon">🥛</div>
+              <div class="card-body">
+                <div class="card-value" id="milkTotal">0 L</div>
+                <div class="card-label">Milk Produced</div>
+              </div>
+            </div>
+            <div class="card card-purple">
+              <div class="card-icon">👷</div>
+              <div class="card-body">
+                <div class="card-value" id="labourTotal">₹0</div>
+                <div class="card-label">Labour Cost</div>
+              </div>
+            </div>
+            <div class="card card-teal">
+              <div class="card-icon">🌾</div>
+              <div class="card-body">
+                <div class="card-value" id="cropYield">0 kg</div>
+                <div class="card-label">Crop Yield</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Expense Distribution</h3>
+              <canvas id="expensePieChart"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>Income vs Expense (Monthly)</h3>
+              <canvas id="incomeExpenseBar"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>Milk Production (Last 30 Days)</h3>
+              <canvas id="milkLineChart"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>Labour — Male vs Female Workers</h3>
+              <canvas id="labourDoughnut"></canvas>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="recent-section">
+            <h3>Recent Transactions</h3>
+            <div id="recentActivity" class="recent-list"></div>
+          </div>
+        </section>
+
+        <!-- ========== HOUSEHOLD PAGE ========== -->
+        <section class="page" id="page-household">
+          <div class="page-header">
+            <h1>🏠 Household Expenses</h1>
+            <button class="btn-primary" onclick="openModal('household')">
+              + Add Record
+            </button>
+          </div>
+          <div class="filter-bar">
+            <input
+              type="month"
+              id="hhMonth"
+              onchange="renderTable('household')"
+            />
+            <select id="hhCatFilter" onchange="renderTable('household')">
+              <option value="">All Categories</option>
+              <option>Groceries</option>
+              <option>Utilities</option>
+              <option>Rent</option>
+              <option>Education</option>
+              <option>Entertainment</option>
+              <option>Clothing</option>
+              <option>Other</option>
+            </select>
+            <input
+              type="text"
+              id="hhSearch"
+              placeholder="Search notes…"
+              oninput="renderTable('household')"
+            />
+            <button class="btn-sm btn-outline" onclick="exportCSV('household')">
+              ⬇ CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="householdTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Amount (₹)</th>
+                  <th>Type</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="householdBody"></tbody>
+            </table>
+          </div>
+          <div class="module-summary" id="householdSummary"></div>
+        </section>
+
+        <!-- ========== AGRICULTURE PAGE ========== -->
+        <section class="page" id="page-agriculture">
+          <div class="page-header">
+            <h1>🌾 Agriculture Records</h1>
+            <button class="btn-primary" onclick="openModal('agriculture')">
+              + Add Record
+            </button>
+          </div>
+          <div class="filter-bar">
+            <input
+              type="month"
+              id="agriMonth"
+              onchange="renderTable('agriculture')"
+            />
+            <select id="agriTypeFilter" onchange="renderTable('agriculture')">
+              <option value="">All Types</option>
+              <option>Income</option>
+              <option>Expense</option>
+            </select>
+            <select id="agriCropFilter" onchange="renderTable('agriculture')">
+              <option value="">All Crops</option>
+              <option>Rice</option>
+              <option>Jaighas</option>
+              <option>Wheat</option>
+              <option>Maize</option>
+              <option>Vegetables</option>
+              <option>Other</option>
+            </select>
+            <button
+              class="btn-sm btn-outline"
+              onclick="exportCSV('agriculture')"
+            >
+              ⬇ CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="agricultureTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Crop</th>
+                  <th>Season</th>
+                  <th>Qty (kg)</th>
+                  <th>Amount (₹)</th>
+                  <th>Type</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="agricultureBody"></tbody>
+            </table>
+          </div>
+          <div class="module-summary" id="agricultureSummary"></div>
+        </section>
+
+        <!-- ========== LIVESTOCK PAGE ========== -->
+        <section class="page" id="page-livestock">
+          <div class="page-header">
+            <h1>🐄 Livestock Records</h1>
+            <button class="btn-primary" onclick="openModal('livestock')">
+              + Add Record
+            </button>
+          </div>
+          <div class="filter-bar">
+            <input
+              type="month"
+              id="lsMonth"
+              onchange="renderTable('livestock')"
+            />
+            <select id="lsTypeFilter" onchange="renderTable('livestock')">
+              <option value="">All Types</option>
+              <option>Milk Production</option>
+              <option>Milk Sale</option>
+              <option>Feed Expense</option>
+              <option>Vet Expense</option>
+              <option>Medicine</option>
+              <option>Other</option>
+            </select>
+            <button class="btn-sm btn-outline" onclick="exportCSV('livestock')">
+              ⬇ CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="livestockTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Animal</th>
+                  <th>Type</th>
+                  <th>Qty/Liters</th>
+                  <th>Amount (₹)</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="livestockBody"></tbody>
+            </table>
+          </div>
+          <div class="module-summary" id="livestockSummary"></div>
+        </section>
+
+        <!-- ========== LABOUR PAGE ========== -->
+        <section class="page" id="page-labour">
+          <div class="page-header">
+            <h1>👷 Labour Records</h1>
+            <button class="btn-primary" onclick="openModal('labour')">
+              + Add Record
+            </button>
+          </div>
+          <div class="filter-bar">
+            <input
+              type="month"
+              id="labMonth"
+              onchange="renderTable('labour')"
+            />
+            <select id="labGenderFilter" onchange="renderTable('labour')">
+              <option value="">All Workers</option>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+            <select id="labTaskFilter" onchange="renderTable('labour')">
+              <option value="">All Tasks</option>
+              <option>Grass Cutting</option>
+              <option>Ploughing</option>
+              <option>Harvesting</option>
+              <option>Planting</option>
+              <option>Weeding</option>
+              <option>Other</option>
+            </select>
+            <button class="btn-sm btn-outline" onclick="exportCSV('labour')">
+              ⬇ CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="labourTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Worker Name</th>
+                  <th>Gender</th>
+                  <th>Task</th>
+                  <th>Days</th>
+                  <th>Wage/Day (₹)</th>
+                  <th>Total (₹)</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="labourBody"></tbody>
+            </table>
+          </div>
+          <div class="module-summary" id="labourSummary"></div>
+        </section>
+
+        <!-- ========== VEHICLE PAGE ========== -->
+        <section class="page" id="page-vehicle">
+          <div class="page-header">
+            <h1>🚜 Vehicle Expenses</h1>
+            <button class="btn-primary" onclick="openModal('vehicle')">
+              + Add Record
+            </button>
+          </div>
+          <div class="filter-bar">
+            <input
+              type="month"
+              id="vehMonth"
+              onchange="renderTable('vehicle')"
+            />
+            <select id="vehTypeFilter" onchange="renderTable('vehicle')">
+              <option value="">All Vehicles</option>
+              <option>Tractor</option>
+              <option>Bike</option>
+              <option>Scooter</option>
+              <option>Other</option>
+            </select>
+            <select id="vehCatFilter" onchange="renderTable('vehicle')">
+              <option value="">All Categories</option>
+              <option>Fuel</option>
+              <option>Maintenance</option>
+              <option>Repair</option>
+              <option>Insurance</option>
+              <option>Other</option>
+            </select>
+            <button class="btn-sm btn-outline" onclick="exportCSV('vehicle')">
+              ⬇ CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="vehicleTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Vehicle</th>
+                  <th>Category</th>
+                  <th>Amount (₹)</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vehicleBody"></tbody>
+            </table>
+          </div>
+          <div class="module-summary" id="vehicleSummary"></div>
+        </section>
+
+        <!-- ========== MEDICAL PAGE ========== -->
+        <section class="page" id="page-medical">
+          <div class="page-header">
+            <h1>🏥 Medical Records</h1>
+            <button class="btn-primary" onclick="openModal('medical')">
+              + Add Record
+            </button>
+          </div>
+          <div class="filter-bar">
+            <input
+              type="month"
+              id="medMonth"
+              onchange="renderTable('medical')"
+            />
+            <input
+              type="text"
+              id="medMemberFilter"
+              placeholder="Filter by member…"
+              oninput="renderTable('medical')"
+            />
+            <select id="medTypeFilter" onchange="renderTable('medical')">
+              <option value="">All Types</option>
+              <option>Doctor Visit</option>
+              <option>Medicine</option>
+              <option>Lab Test</option>
+              <option>Hospital</option>
+              <option>Surgery</option>
+              <option>Other</option>
+            </select>
+            <button class="btn-sm btn-outline" onclick="exportCSV('medical')">
+              ⬇ CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="medicalTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Member</th>
+                  <th>Type</th>
+                  <th>Amount (₹)</th>
+                  <th>Doctor/Hospital</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="medicalBody"></tbody>
+            </table>
+          </div>
+          <div class="module-summary" id="medicalSummary"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ===================== MODAL ===================== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Record</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Dynamically filled -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" id="modalSaveBtn" onclick="saveRecord()">
+          Save Record
+        </button>
       </div>
     </div>
-    <button class="sidebar-close" id="sidebarClose">✕</button>
-  </div>
 
-  <nav class="sidebar-nav">
-    <a class="nav-item active" data-page="dashboard">
-      <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
-    </a>
-    <a class="nav-item" data-page="household">
-      <span class="nav-icon">🏠</span><span class="nav-label">Household</span>
-    </a>
-    <a class="nav-item" data-page="agriculture">
-      <span class="nav-icon">🌾</span><span class="nav-label">Agriculture</span>
-    </a>
-    <a class="nav-item" data-page="livestock">
-      <span class="nav-icon">🐄</span><span class="nav-label">Livestock</span>
-    </a>
-    <a class="nav-item" data-page="labour">
-      <span class="nav-icon">👷</span><span class="nav-label">Labour</span>
-    </a>
-    <a class="nav-item" data-page="vehicle">
-      <span class="nav-icon">🚜</span><span class="nav-label">Vehicles</span>
-    </a>
-    <a class="nav-item" data-page="medical">
-      <span class="nav-icon">🏥</span><span class="nav-label">Medical</span>
-    </a>
-  </nav>
+    <!-- ===================== TOAST ===================== -->
+    <div class="toast" id="toast"></div>
 
-  <div class="sidebar-footer">
-    <button class="btn-export" id="exportAllBtn">⬇ Export All CSV</button>
-  </div>
-</aside>
-
-<!-- ===================== MAIN CONTENT ===================== -->
-<div class="main-wrapper">
-
-  <!-- Top Bar -->
-  <header class="topbar">
-    <button class="hamburger" id="hamburgerBtn">☰</button>
-    <div class="topbar-title" id="topbarTitle">Dashboard</div>
-    <div class="topbar-date" id="topbarDate"></div>
-  </header>
-
-  <!-- Page Content -->
-  <main class="content" id="mainContent">
-
-    <!-- ========== DASHBOARD PAGE ========== -->
-    <section class="page active" id="page-dashboard">
-      <div class="page-header">
-        <h1>Dashboard Overview</h1>
-        <div class="month-filter-wrap">
-          <label>Filter Month:</label>
-          <input type="month" id="dashMonth" />
-          <button class="btn-sm" onclick="renderDashboard()">Apply</button>
-          <button class="btn-sm btn-outline" onclick="document.getElementById('dashMonth').value='';renderDashboard()">All</button>
-        </div>
-      </div>
-
-      <!-- Summary Cards -->
-      <div class="cards-grid" id="summaryCards">
-        <div class="card card-green">
-          <div class="card-icon">💰</div>
-          <div class="card-body">
-            <div class="card-value" id="totalIncome">₹0</div>
-            <div class="card-label">Total Income</div>
-          </div>
-        </div>
-        <div class="card card-red">
-          <div class="card-icon">📉</div>
-          <div class="card-body">
-            <div class="card-value" id="totalExpense">₹0</div>
-            <div class="card-label">Total Expenses</div>
-          </div>
-        </div>
-        <div class="card card-blue">
-          <div class="card-icon">⚖️</div>
-          <div class="card-body">
-            <div class="card-value" id="netBalance">₹0</div>
-            <div class="card-label">Net Balance</div>
-          </div>
-        </div>
-        <div class="card card-amber">
-          <div class="card-icon">🥛</div>
-          <div class="card-body">
-            <div class="card-value" id="milkTotal">0 L</div>
-            <div class="card-label">Milk Produced</div>
-          </div>
-        </div>
-        <div class="card card-purple">
-          <div class="card-icon">👷</div>
-          <div class="card-body">
-            <div class="card-value" id="labourTotal">₹0</div>
-            <div class="card-label">Labour Cost</div>
-          </div>
-        </div>
-        <div class="card card-teal">
-          <div class="card-icon">🌾</div>
-          <div class="card-body">
-            <div class="card-value" id="cropYield">0 kg</div>
-            <div class="card-label">Crop Yield</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Charts -->
-      <div class="charts-grid">
-        <div class="chart-card">
-          <h3>Expense Distribution</h3>
-          <canvas id="expensePieChart"></canvas>
-        </div>
-        <div class="chart-card">
-          <h3>Income vs Expense (Monthly)</h3>
-          <canvas id="incomeExpenseBar"></canvas>
-        </div>
-        <div class="chart-card">
-          <h3>Milk Production (Last 30 Days)</h3>
-          <canvas id="milkLineChart"></canvas>
-        </div>
-        <div class="chart-card">
-          <h3>Labour — Male vs Female Workers</h3>
-          <canvas id="labourDoughnut"></canvas>
-        </div>
-      </div>
-
-      <!-- Recent Activity -->
-      <div class="recent-section">
-        <h3>Recent Transactions</h3>
-        <div id="recentActivity" class="recent-list"></div>
-      </div>
-    </section>
-
-    <!-- ========== HOUSEHOLD PAGE ========== -->
-    <section class="page" id="page-household">
-      <div class="page-header">
-        <h1>🏠 Household Expenses</h1>
-        <button class="btn-primary" onclick="openModal('household')">+ Add Record</button>
-      </div>
-      <div class="filter-bar">
-        <input type="month" id="hhMonth" onchange="renderTable('household')" />
-        <select id="hhCatFilter" onchange="renderTable('household')">
-          <option value="">All Categories</option>
-          <option>Groceries</option><option>Utilities</option><option>Rent</option>
-          <option>Education</option><option>Entertainment</option><option>Clothing</option><option>Other</option>
-        </select>
-        <input type="text" id="hhSearch" placeholder="Search notes…" oninput="renderTable('household')" />
-        <button class="btn-sm btn-outline" onclick="exportCSV('household')">⬇ CSV</button>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table" id="householdTable">
-          <thead><tr>
-            <th>Date</th><th>Category</th><th>Amount (₹)</th><th>Type</th><th>Notes</th><th>Actions</th>
-          </tr></thead>
-          <tbody id="householdBody"></tbody>
-        </table>
-      </div>
-      <div class="module-summary" id="householdSummary"></div>
-    </section>
-
-    <!-- ========== AGRICULTURE PAGE ========== -->
-    <section class="page" id="page-agriculture">
-      <div class="page-header">
-        <h1>🌾 Agriculture Records</h1>
-        <button class="btn-primary" onclick="openModal('agriculture')">+ Add Record</button>
-      </div>
-      <div class="filter-bar">
-        <input type="month" id="agriMonth" onchange="renderTable('agriculture')" />
-        <select id="agriTypeFilter" onchange="renderTable('agriculture')">
-          <option value="">All Types</option>
-          <option>Income</option><option>Expense</option>
-        </select>
-        <select id="agriCropFilter" onchange="renderTable('agriculture')">
-          <option value="">All Crops</option>
-          <option>Rice</option><option>Jaighas</option><option>Wheat</option><option>Maize</option><option>Vegetables</option><option>Other</option>
-        </select>
-        <button class="btn-sm btn-outline" onclick="exportCSV('agriculture')">⬇ CSV</button>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table" id="agricultureTable">
-          <thead><tr>
-            <th>Date</th><th>Crop</th><th>Season</th><th>Qty (kg)</th><th>Amount (₹)</th><th>Type</th><th>Notes</th><th>Actions</th>
-          </tr></thead>
-          <tbody id="agricultureBody"></tbody>
-        </table>
-      </div>
-      <div class="module-summary" id="agricultureSummary"></div>
-    </section>
-
-    <!-- ========== LIVESTOCK PAGE ========== -->
-    <section class="page" id="page-livestock">
-      <div class="page-header">
-        <h1>🐄 Livestock Records</h1>
-        <button class="btn-primary" onclick="openModal('livestock')">+ Add Record</button>
-      </div>
-      <div class="filter-bar">
-        <input type="month" id="lsMonth" onchange="renderTable('livestock')" />
-        <select id="lsTypeFilter" onchange="renderTable('livestock')">
-          <option value="">All Types</option>
-          <option>Milk Production</option><option>Milk Sale</option><option>Feed Expense</option>
-          <option>Vet Expense</option><option>Medicine</option><option>Other</option>
-        </select>
-        <button class="btn-sm btn-outline" onclick="exportCSV('livestock')">⬇ CSV</button>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table" id="livestockTable">
-          <thead><tr>
-            <th>Date</th><th>Animal</th><th>Type</th><th>Qty/Liters</th><th>Amount (₹)</th><th>Notes</th><th>Actions</th>
-          </tr></thead>
-          <tbody id="livestockBody"></tbody>
-        </table>
-      </div>
-      <div class="module-summary" id="livestockSummary"></div>
-    </section>
-
-    <!-- ========== LABOUR PAGE ========== -->
-    <section class="page" id="page-labour">
-      <div class="page-header">
-        <h1>👷 Labour Records</h1>
-        <button class="btn-primary" onclick="openModal('labour')">+ Add Record</button>
-      </div>
-      <div class="filter-bar">
-        <input type="month" id="labMonth" onchange="renderTable('labour')" />
-        <select id="labGenderFilter" onchange="renderTable('labour')">
-          <option value="">All Workers</option>
-          <option>Male</option><option>Female</option>
-        </select>
-        <select id="labTaskFilter" onchange="renderTable('labour')">
-          <option value="">All Tasks</option>
-          <option>Grass Cutting</option><option>Ploughing</option><option>Harvesting</option>
-          <option>Planting</option><option>Weeding</option><option>Other</option>
-        </select>
-        <button class="btn-sm btn-outline" onclick="exportCSV('labour')">⬇ CSV</button>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table" id="labourTable">
-          <thead><tr>
-            <th>Date</th><th>Worker Name</th><th>Gender</th><th>Task</th><th>Days</th><th>Wage/Day (₹)</th><th>Total (₹)</th><th>Notes</th><th>Actions</th>
-          </tr></thead>
-          <tbody id="labourBody"></tbody>
-        </table>
-      </div>
-      <div class="module-summary" id="labourSummary"></div>
-    </section>
-
-    <!-- ========== VEHICLE PAGE ========== -->
-    <section class="page" id="page-vehicle">
-      <div class="page-header">
-        <h1>🚜 Vehicle Expenses</h1>
-        <button class="btn-primary" onclick="openModal('vehicle')">+ Add Record</button>
-      </div>
-      <div class="filter-bar">
-        <input type="month" id="vehMonth" onchange="renderTable('vehicle')" />
-        <select id="vehTypeFilter" onchange="renderTable('vehicle')">
-          <option value="">All Vehicles</option>
-          <option>Tractor</option><option>Bike</option><option>Scooter</option><option>Other</option>
-        </select>
-        <select id="vehCatFilter" onchange="renderTable('vehicle')">
-          <option value="">All Categories</option>
-          <option>Fuel</option><option>Maintenance</option><option>Repair</option><option>Insurance</option><option>Other</option>
-        </select>
-        <button class="btn-sm btn-outline" onclick="exportCSV('vehicle')">⬇ CSV</button>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table" id="vehicleTable">
-          <thead><tr>
-            <th>Date</th><th>Vehicle</th><th>Category</th><th>Amount (₹)</th><th>Notes</th><th>Actions</th>
-          </tr></thead>
-          <tbody id="vehicleBody"></tbody>
-        </table>
-      </div>
-      <div class="module-summary" id="vehicleSummary"></div>
-    </section>
-
-    <!-- ========== MEDICAL PAGE ========== -->
-    <section class="page" id="page-medical">
-      <div class="page-header">
-        <h1>🏥 Medical Records</h1>
-        <button class="btn-primary" onclick="openModal('medical')">+ Add Record</button>
-      </div>
-      <div class="filter-bar">
-        <input type="month" id="medMonth" onchange="renderTable('medical')" />
-        <input type="text" id="medMemberFilter" placeholder="Filter by member…" oninput="renderTable('medical')" />
-        <select id="medTypeFilter" onchange="renderTable('medical')">
-          <option value="">All Types</option>
-          <option>Doctor Visit</option><option>Medicine</option><option>Lab Test</option>
-          <option>Hospital</option><option>Surgery</option><option>Other</option>
-        </select>
-        <button class="btn-sm btn-outline" onclick="exportCSV('medical')">⬇ CSV</button>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table" id="medicalTable">
-          <thead><tr>
-            <th>Date</th><th>Member</th><th>Type</th><th>Amount (₹)</th><th>Doctor/Hospital</th><th>Notes</th><th>Actions</th>
-          </tr></thead>
-          <tbody id="medicalBody"></tbody>
-        </table>
-      </div>
-      <div class="module-summary" id="medicalSummary"></div>
-    </section>
-
-  </main>
-</div>
-
-<!-- ===================== MODAL ===================== -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
-<div class="modal" id="modal">
-  <div class="modal-header">
-    <h2 id="modalTitle">Add Record</h2>
-    <button class="modal-close" onclick="closeModal()">✕</button>
-  </div>
-  <div class="modal-body" id="modalBody">
-    <!-- Dynamically filled -->
-  </div>
-  <div class="modal-footer">
-    <button class="btn-outline" onclick="closeModal()">Cancel</button>
-    <button class="btn-primary" id="modalSaveBtn" onclick="saveRecord()">Save Record</button>
-  </div>
-</div>
-
-<!-- ===================== TOAST ===================== -->
-<div class="toast" id="toast"></div>
-
-<script src="script.js"></script>
-</body>
+    <script src="script.js"></script>
+  </body>
 </html>
